@@ -11,6 +11,10 @@ import app.remotetv.ir.IrProtocol.*
  *  - Samsung: TVs/Samsung/Samsung_BN59-01315J.ir (Samsung32, address 0x07)
  *  - LG:      TVs/LG/LG_AKB75375608.ir (NEC, address 0x04)
  *  - Sony:    TVs/Sony/Sony_Bravia_KD-55XF80xx-49XF80xx-43XF80xx.ir (SIRC address 1, SIRC15 for media keys)
+ *  - TCL:     TVs/TCL/TCL_65C635K.ir (RCA, address 0xF). TCL's Google TV / Android TV and older
+ *             non-Roku models; the same codes appear in TCL_40S615, TCL_43S446 and TCL_LED49D2930.
+ *  - TCL Roku TV: TVs/TCL/TCL_Roku_TV_55S405.ir and TCL_50S423.ir (NECext, address 0xC7EA, the
+ *             standard Roku remote codes)
  * These are each brand's standard TV code sets and work on most models from the last ~15 years.
  */
 object IrCodes {
@@ -18,6 +22,8 @@ object IrCodes {
         Brand.SAMSUNG -> samsung
         Brand.LG -> lg
         Brand.SONY -> sony
+        Brand.TCL -> tcl
+        Brand.TCL_ROKU -> tclRoku
         else -> emptyMap()
     }
 
@@ -63,5 +69,27 @@ object IrCodes {
     ) + table(
         SIRC15, 0xC4,
         MENU to 0x4B, // "Action menu"
+    )
+
+    private val tcl = table(
+        RCA, 0x0F,
+        POWER to 0x54,
+        VOL_UP to 0xF4, VOL_DOWN to 0x74, MUTE to 0xFC,
+        CH_UP to 0xB4, CH_DOWN to 0x34,
+        UP to 0x9A, DOWN to 0x1A, LEFT to 0x6A, RIGHT to 0xEA, OK to 0x2F,
+        BACK to 0xE4, HOME to 0x10, MENU to 0x37, INPUT to 0xC5,
+        PLAY to 0xA8, PAUSE to 0x98, REWIND to 0xB8, FAST_FORWARD to 0x38,
+        DIGIT_0 to 0x0C, DIGIT_1 to 0x8C, DIGIT_2 to 0x4C, DIGIT_3 to 0xCC, DIGIT_4 to 0x2C,
+        DIGIT_5 to 0xAC, DIGIT_6 to 0x6C, DIGIT_7 to 0xEC, DIGIT_8 to 0x1C, DIGIT_9 to 0x9C,
+    )
+
+    // Roku remotes have no number, channel or input keys; Play and Pause share one key.
+    private val tclRoku = table(
+        NEC_EXT, 0xC7EA,
+        POWER to 0x17,
+        VOL_UP to 0x0F, VOL_DOWN to 0x10, MUTE to 0x20,
+        UP to 0x19, DOWN to 0x33, LEFT to 0x1E, RIGHT to 0x2D, OK to 0x2A,
+        BACK to 0x66, HOME to 0x03, MENU to 0x61, // the * (options) key
+        PLAY to 0x4C, PAUSE to 0x4C, REWIND to 0x34, FAST_FORWARD to 0x55,
     )
 }

@@ -173,6 +173,8 @@ class Discovery(private val context: Context) {
             Brand.LG -> "LG TV"
             Brand.ANDROID_TV -> "Android TV"
             Brand.SONY -> "Sony TV"
+            Brand.TCL -> "TCL TV"
+            Brand.TCL_ROKU -> "TCL Roku TV"
         }
     }
 }

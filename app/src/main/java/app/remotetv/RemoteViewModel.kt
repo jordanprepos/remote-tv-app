@@ -139,7 +139,7 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
     fun addInfrared(brand: Brand) {
         dismissSheet()
         val id = TvDevice.irId(brand)
-        open(_ui.value.saved.firstOrNull { it.id == id } ?: TvDevice(id, "${brand.title} TV", brand, Link.INFRARED))
+        open(_ui.value.saved.firstOrNull { it.id == id } ?: TvDevice(id, Discovery.defaultName(brand), brand, Link.INFRARED))
     }
 
     fun dismissSheet() {
@@ -243,7 +243,7 @@ class RemoteViewModel(app: Application) : AndroidViewModel(app) {
                 Brand.SAMSUNG -> SamsungController(device.host, device.credential, saveCredential)
                 Brand.LG -> LgController(device.host, device.credential, lgPairing, saveCredential)
                 Brand.ANDROID_TV -> AndroidTvController(device.host)
-                Brand.SONY -> IrController(getApplication(), device.brand)
+                Brand.SONY, Brand.TCL, Brand.TCL_ROKU -> IrController(getApplication(), device.brand)
             }
         }
     }

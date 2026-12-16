@@ -26,6 +26,9 @@ enum class Brand(val title: String, val wifi: Boolean, val infrared: Boolean) {
     ROKU("Roku", wifi = true, infrared = false),
     ANDROID_TV("Android TV / Google TV", wifi = true, infrared = false),
     SONY("Sony", wifi = false, infrared = true),
+    // Over Wi-Fi, TCL's Google TVs are Android TVs and TCL Roku TVs are Rokus.
+    TCL("TCL", wifi = false, infrared = true),
+    TCL_ROKU("TCL Roku TV", wifi = false, infrared = true),
 }
 
 /**

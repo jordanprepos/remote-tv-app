@@ -44,8 +44,31 @@ class IrEncoderTest {
         assertEquals(45_000, s.pattern.copyOfRange(0, frame).sum())
     }
 
+    @Test fun tclPowerIsRcaWithInvertedHalf() {
+        val s = IrEncoder.encode(IrCodes.forBrand(Brand.TCL).getValue(RemoteKey.POWER))
+        assertEquals(38_000, s.frequencyHz)
+        assertEquals(4000, s.pattern[0])
+        assertEquals(4000, s.pattern[1])
+        assertEquals(2 + 24 * 2 + 2, s.pattern.size)
+        // 24 bits LSB-first, as Flipper Zero sends them: address 0xF, command 0x54,
+        // then their inverses 0x0 and 0xAB
+        var v = 0
+        for (i in 0 until 24) {
+            assertEquals(500, s.pattern[2 + i * 2])
+            if (s.pattern[3 + i * 2] == 2000) v = v or (1 shl i)
+        }
+        assertEquals(0xF or (0x54 shl 4) or (0x0 shl 12) or (0xAB shl 16), v)
+        assertEquals(500, s.pattern[2 + 24 * 2]) // stop mark
+    }
+
+    @Test fun tclRokuPowerMatchesWellKnownRokuValue() {
+        val s = IrEncoder.encode(IrCodes.forBrand(Brand.TCL_ROKU).getValue(RemoteKey.POWER))
+        assertEquals(38_000, s.frequencyHz)
+        assertEquals(0x57E3E817L, pulseDistanceValue(s.pattern))
+    }
+
     @Test fun patternsStartWithMarkAndFitTransmitLimit() {
-        for (brand in listOf(Brand.SAMSUNG, Brand.LG, Brand.SONY)) {
+        for (brand in Brand.entries.filter { it.infrared }) {
             for ((_, code) in IrCodes.forBrand(brand)) {
                 val s = IrEncoder.encode(code)
                 assertTrue(s.pattern.all { it > 0 })
@@ -54,8 +77,14 @@ class IrEncoderTest {
         }
     }
 
-    @Test fun everyRemoteButtonHasACodeForSamsungAndLg() {
-        for (brand in listOf(Brand.SAMSUNG, Brand.LG)) {
+    @Test fun everyInfraredBrandHasCodes() {
+        for (brand in Brand.entries.filter { it.infrared }) {
+            assertTrue("$brand has no IR codes", IrCodes.forBrand(brand).isNotEmpty())
+        }
+    }
+
+    @Test fun everyRemoteButtonHasACodeForSamsungLgAndTcl() {
+        for (brand in listOf(Brand.SAMSUNG, Brand.LG, Brand.TCL)) {
             val missing = RemoteKey.entries.filter { it !in IrCodes.forBrand(brand) }
             assertEquals("$brand missing $missing", emptyList<RemoteKey>(), missing)
         }
